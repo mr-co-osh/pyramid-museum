@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pyramiden-Museum · Flucht!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap');
+
+/* ══ DESIGN TOKENS ══ */
+:root {
+  --bg:    #0c0a07;  --bg1: #121009;  --bg2: #1a1610;  --bg3: #231d14;
+  --gold:  #c4a048;  --gold2:#debb65; --gold3:#f0d888;
+  --amber: #c87818;  --amber2:#e09030;
+  --red:   #8a1c10;  --red2:  #bf2e14;
+  --ok:    #2e7228;  --ok2:  #4ea838;
+  --text:  #d5c8a4;  --text2:#a8967a; --text3:#6a5c3e;
+  --bdr:   rgba(196,160,72,.22);  --bdr2:rgba(196,160,72,.42);
+  --panel: rgba(22,18,12,.96);
+  --glow:  rgba(196,160,72,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Lora',serif;background:var(--bg);color:var(--text);font-size:15px;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg1);}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px;}
+
+/* ══ SCREENS ══ */
+.scr{display:none;position:fixed;inset:0;flex-direction:column;}
+.scr.on{display:flex;}
+
+/* grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.045'/%3E%3C/svg%3E");
+}
+
+/* ════════════════════════════════════════
+   INTRO
+════════════════════════════════════════ */
+#si{
+  align-items:center;justify-content:center;overflow-y:auto;padding:2rem 1rem;
+  background:radial-gradient(ellipse 85% 65% at 48% 38%,#1d1609 0%,#060402 100%);
+}
+#si::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.013) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.011) 1px,transparent 1px);
+  background-size:66px 50px;
+}
+.iw{position:relative;z-index:1;max-width:660px;width:100%;animation:fadeUp .9s ease both;}
+
+/* alarm strip */
+.ala{
+  font-family:'Special Elite',serif;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;
+  background:var(--red);color:#fff;padding:.45em 0;text-align:center;margin-bottom:2rem;
+  animation:alm 1.4s ease-in-out infinite;
+}
+@keyframes alm{0%,100%{background:var(--red);}50%{background:var(--red2);box-shadow:0 0 28px rgba(191,46,20,.55);}}
+
+.i-eyebrow{font-family:'Special Elite',serif;font-size:.7rem;letter-spacing:.35em;color:var(--text3);text-transform:uppercase;text-align:center;margin-bottom:.6rem;}
+.i-title{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(1.6rem,5vw,4rem);color:var(--gold2);text-align:center;line-height:1.08;
+  text-shadow:0 0 55px rgba(196,160,72,.3);margin-bottom:.22em;white-space:nowrap;
+}
+.i-sub{font-family:'Special Elite',serif;font-size:clamp(.72rem,1.8vw,.9rem);letter-spacing:.2em;color:var(--text3);text-align:center;margin-bottom:2rem;}
+.rule{width:180px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:1.3rem auto;}
+
+.i-story{
+  border-left:2.5px solid var(--amber);padding:.9rem 1.2rem;
+  background:rgba(200,120,24,.07);font-style:italic;
+  font-size:.96rem;line-height:1.82;color:var(--text);margin-bottom:2rem;
+}
+.i-story strong{font-style:normal;color:var(--gold2);}
+.i-story em{font-style:normal;font-weight:600;color:var(--amber2);}
+
+.d-head{font-family:'Special Elite',serif;font-size:.67rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text3);text-align:center;margin-bottom:1rem;}
+.d-row{display:flex;gap:.9rem;justify-content:center;flex-wrap:nowrap;margin-bottom:2rem;}
+.dc{
+  background:var(--bg2);border:1.5px solid var(--bdr);padding:1.1rem 1.2rem;cursor:pointer;
+  text-align:center;flex:1;max-width:200px;min-width:0;transition:all .22s;position:relative;
+}
+.dc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 55%,rgba(196,160,72,.05));pointer-events:none;}
+.dc:hover{border-color:var(--gold);background:var(--bg3);transform:translateY(-2px);}
+.dc.sel{border-color:var(--gold2);background:var(--bg3);box-shadow:0 0 0 1px var(--gold2),0 0 22px var(--glow);}
+.dc-icon{font-size:1.7rem;display:block;margin-bottom:.45rem;}
+.dc-name{font-family:'Playfair Display',serif;font-size:.92rem;color:var(--gold);margin-bottom:.22rem;}
+.dc-rooms{font-size:.74rem;color:var(--text3);margin-bottom:.18rem;}
+.dc-hint{font-size:.7rem;color:var(--text3);font-style:italic;}
+
+.btn-p{
+  display:block;width:100%;max-width:270px;margin:0 auto;
+  font-family:'Playfair Display',serif;font-weight:700;font-size:.98rem;letter-spacing:.07em;
+  color:var(--bg);background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;cursor:pointer;padding:.82em 2em;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .25s;
+}
+.btn-p:hover{background:linear-gradient(135deg,var(--gold2),var(--gold3));transform:scale(1.03);box-shadow:0 0 28px rgba(196,160,72,.35);}
+.btn-p:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ════════════════════════════════════════
+   GAME
+════════════════════════════════════════ */
+#sg{background:var(--bg);}
+
+/* topbar */
+#tb{
+  flex-shrink:0;
+  background:linear-gradient(90deg,var(--bg1),var(--bg2),var(--bg1));
+  border-bottom:1px solid var(--bdr);padding:.55rem 1.4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 14px rgba(0,0,0,.5);min-height:44px;
+}
+.tb-l{display:flex;align-items:center;gap:.75rem;}
+.tb-dot{width:9px;height:9px;border-radius:50%;background:var(--red2);animation:alm 1.4s infinite;flex-shrink:0;}
+.tb-tit{font-family:'Special Elite',serif;font-size:clamp(.58rem,1.35vw,.78rem);color:var(--gold);letter-spacing:.07em;}
+.rdots{display:flex;gap:6px;align-items:center;}
+.rd{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid var(--text3);background:transparent;transition:all .38s;}
+.rd.done{background:var(--gold);border-color:var(--gold2);}
+.rd.cur{border-color:var(--gold2);box-shadow:0 0 8px rgba(196,160,72,.5);}
+
+/* game grid */
+#gb{flex:1;min-height:0;display:grid;grid-template-columns:1fr 428px;}
+
+/* ── LEFT column ── */
+#lc{
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse 100% 80% at 50% 105%,#181208 0%,#060402 100%);
+}
+#lc::before{/* stone grid */
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 46px,rgba(255,255,255,.011) 46px,rgba(255,255,255,.011) 47px),
+    repeating-linear-gradient(90deg,transparent,transparent 64px,rgba(255,255,255,.009) 64px,rgba(255,255,255,.009) 65px);
+}
+#lc::after{/* torch glow */
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 35% at 13% 12%,rgba(200,120,24,.09) 0%,transparent 70%),
+    radial-gradient(ellipse 55% 35% at 87% 10%,rgba(200,120,24,.08) 0%,transparent 70%),
+    radial-gradient(ellipse 75% 45% at 50% 115%,rgba(10,8,4,.85) 0%,transparent 55%);
+  animation:tf 3.2s ease-in-out infinite;
+}
+@keyframes tf{0%,100%{opacity:1;}40%{opacity:.82;}70%{opacity:.9;}}
+.tch{position:absolute;top:.9rem;font-size:1.35rem;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 0 11px rgba(230,140,30,.9));animation:tf 2.6s ease-in-out infinite;}
+.tch.tl{left:1rem;}.tch.tr{right:1rem;animation-delay:.8s;}
+
+#ls{position:relative;z-index:1;flex:1;overflow-y:auto;padding:1.1rem 1.3rem;display:flex;flex-direction:column;gap:.95rem;}
+
+/* narrative */
+.narr{
+  border-left:2.5px solid var(--amber);background:rgba(200,120,24,.07);
+  padding:.8rem 1.05rem;animation:sli .45s ease both;
+}
+.n-tag{font-family:'Special Elite',serif;font-size:.6rem;letter-spacing:.22em;color:var(--amber2);text-transform:uppercase;margin-bottom:.32rem;}
+.narr p{font-size:.91rem;line-height:1.76;}
+.narr p+p{margin-top:.45rem;}
+.narr strong{color:var(--gold2);}
+.narr em{color:var(--amber2);}
+
+/* placard */
+.plac{border:1.5px solid var(--bdr2);background:linear-gradient(155deg,var(--bg2),var(--bg3));animation:sli .55s ease both;animation-delay:.1s;overflow:hidden;}
+.pl-head{
+  display:flex;align-items:center;gap:.65rem;padding:.58rem 1.05rem;
+  background:linear-gradient(90deg,rgba(196,160,72,.1),rgba(196,160,72,.03));
+  border-bottom:1px solid var(--bdr);
+}
+.pl-num{width:20px;height:20px;flex-shrink:0;background:var(--gold);color:var(--bg);font-family:'Playfair Display',serif;font-weight:700;font-size:.68rem;display:flex;align-items:center;justify-content:center;}
+.pl-title{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--gold2);flex:1;}
+.pl-loc{font-size:.68rem;color:var(--text3);font-style:italic;}
+.pl-body{display:flex;gap:.95rem;padding:.85rem 1.05rem;}
+
+/* 3-D canvas block */
+.pw{flex-shrink:0;background:#07050200;border:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;}
+.pw canvas{display:block;cursor:grab;}
+.pw canvas:active{cursor:grabbing;}
+.pw-cap{display:none;}
+.btn-spin{
+  font-family:'Special Elite',serif;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(196,160,72,.08);color:var(--text3);border:1px solid var(--bdr);
+  cursor:pointer;padding:.28em .7em;margin:3px 0 4px;transition:all .2s;width:100%;
+}
+.btn-spin:hover{background:rgba(196,160,72,.18);color:var(--gold);border-color:var(--gold);}
+
+.pl-txt{flex:1;min-width:0;}
+.pl-txt p{font-size:.86rem;line-height:1.74;margin-bottom:.52rem;}
+.pl-txt p:last-child{margin-bottom:0;}
+.kn{color:var(--gold2);font-weight:600;}
+.ms{
+  display:inline-block;background:rgba(138,28,16,.25);border:1px solid rgba(191,46,20,.5);
+  color:#ff9e88;font-family:'Special Elite',serif;padding:.04em .42em;font-size:.86em;
+  animation:mb 2.4s ease-in-out infinite;
+}
+@keyframes mb{0%,100%{opacity:1;}50%{opacity:.58;}}
+
+/* ── RIGHT column ── */
+#rc{border-left:1.5px solid var(--bdr);background:var(--panel);display:flex;flex-direction:column;overflow:hidden;}
+#rs{flex:1;overflow-y:auto;padding:1.25rem 1.15rem;}
+
+/* step card */
+.sc{border:1.5px solid var(--bdr);background:var(--bg2);margin-bottom:.95rem;animation:fadeUp .4s ease both;}
+.sc-head{display:flex;align-items:center;gap:.58rem;padding:.52rem .9rem;background:linear-gradient(90deg,rgba(196,160,72,.09),transparent);border-bottom:1px solid var(--bdr);}
+.sc-icon{font-size:.98rem;}
+.sc-title{font-family:'Playfair Display',serif;font-size:.86rem;color:var(--gold);flex:1;}
+
+.sc-intro{padding:.76rem .9rem;font-size:.88rem;line-height:1.72;border-bottom:1px solid rgba(196,160,72,.07);}
+.sc-intro strong{color:var(--gold2);}
+.sc-intro em{color:var(--amber2);}
+
+.sc-body{padding:.76rem .9rem;}
+.sq-lbl{font-family:'Special Elite',serif;font-size:.6rem;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:.36rem;}
+.sq-desc{font-size:.86rem;line-height:1.65;color:var(--text2);margin-bottom:.52rem;}
+.sq-desc strong{color:var(--text);}
+
+.ir{display:flex;align-items:center;gap:.42rem;flex-wrap:wrap;margin-bottom:.4rem;}
+.ni{
+  font-family:'Lora',serif;font-size:1.05rem;
+  background:rgba(0,0,0,.3);border:1.5px solid #4a3a1e;
+  color:var(--text);padding:.3em .52em;width:112px;outline:none;transition:border-color .2s,background .2s;
+}
+.ni:focus{border-color:var(--gold);background:rgba(196,160,72,.06);}
+.ni.ok{border-color:var(--ok2);background:rgba(46,114,40,.12);}
+.ni.fail{border-color:var(--red2);background:rgba(138,28,16,.12);}
+.ni-unit{font-size:.84rem;color:var(--text3);}
+
+.btn-ck{
+  font-family:'Special Elite',serif;font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(196,160,72,.1);color:var(--gold);border:1px solid var(--gold);
+  cursor:pointer;padding:.37em .88em;transition:all .2s;
+}
+.btn-ck:hover{background:rgba(196,160,72,.22);box-shadow:0 0 10px var(--glow);}
+.btn-ck:disabled{opacity:.3;cursor:not-allowed;}
+
+.sf{font-size:.8rem;min-height:1.1em;margin-top:.1rem;}
+.sf.ok{color:var(--ok2);}
+.sf.fail{color:#e06050;}
+
+.sh{display:none;font-size:.76rem;color:var(--text3);font-style:italic;border-left:2px solid var(--amber);padding:.38rem .58rem;margin-top:.38rem;line-height:1.58;}
+
+.tr-row{display:flex;align-items:center;gap:3px;margin-top:.28rem;}
+.tp{width:7px;height:7px;border-radius:50%;background:rgba(196,160,72,.18);transition:background .3s;}
+.tp.u{background:var(--red2);}
+
+/* unlock */
+.ub{
+  display:none;text-align:center;border:1.5px solid var(--gold);background:rgba(196,160,72,.07);
+  padding:1.05rem;margin-bottom:.95rem;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+.ub.on{display:block;}
+.u-icon{font-size:2.1rem;display:block;margin-bottom:.38rem;}
+.u-txt{font-size:.86rem;color:var(--text2);margin-bottom:.75rem;line-height:1.6;}
+.u-txt strong{color:var(--gold2);}
+.btn-nx{
+  font-family:'Playfair Display',serif;font-weight:700;font-size:.86rem;
+  color:var(--bg);background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;cursor:pointer;padding:.62em 2em;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:all .22s;letter-spacing:.04em;
+}
+.btn-nx:hover{background:linear-gradient(135deg,var(--gold2),var(--gold3));box-shadow:0 0 18px rgba(196,160,72,.35);}
+
+/* ════════════════════════════════════════
+   END
+════════════════════════════════════════ */
+#se{
+  align-items:center;justify-content:center;overflow-y:auto;padding:2rem 1rem;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,#1a1408 0%,#040302 100%);
+}
+.ew{max-width:580px;width:100%;text-align:center;animation:fadeUp .8s ease both;}
+.e-ico{font-size:3.4rem;display:block;margin-bottom:1rem;animation:flt 3s ease-in-out infinite;}
+.e-badge{font-family:'Special Elite',serif;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);display:inline-block;padding:.3em 1.3em;margin-bottom:1.1rem;}
+.e-title{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.9rem,5vw,3.1rem);color:var(--gold2);text-shadow:0 0 45px rgba(196,160,72,.35);margin-bottom:1.4rem;}
+.e-story{border:1.5px solid var(--bdr2);background:rgba(22,18,12,.8);padding:1.15rem 1.35rem;text-align:left;font-size:.94rem;line-height:1.84;margin-bottom:1.45rem;}
+.e-story p+p{margin-top:.62rem;}
+.e-story strong{color:var(--gold2);}
+.e-story em{color:var(--amber2);}
+.stats{display:flex;gap:2rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap;}
+.st{text-align:center;}
+.st-n{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--gold2);}
+.st-l{font-family:'Special Elite',serif;font-size:.66rem;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;}
+
+/* ════════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════════ */
+@keyframes fadeUp {from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sli    {from{opacity:0;transform:translateX(13px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn  {from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes flt    {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+@media(max-width:740px){
+  #gb{grid-template-columns:1fr;grid-template-rows:48vw 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ INTRO ═══════════════════ -->
+<div id="si" class="scr on">
+ <div class="iw">
+  <div class="ala">⚠ &nbsp; Notfall-Alarm aktiv · Gebäude verriegelt &nbsp; ⚠</div>
+  <p class="i-eyebrow">Satz des Pythagoras · Escape Room</p>
+  <h1 class="i-title">Flucht aus dem Museum</h1>
+  <p class="i-sub">Mathematik als Schlüssel zur Freiheit</p>
+  <div class="rule"></div>
+  <div class="i-story">
+   <p>Es ist <strong>22 Uhr 47</strong>. Die Abendführung im <strong>Weltmuseum der Pyramiden</strong> ist gerade zu Ende gegangen — dachtet ihr zumindest. Als die letzte Besuchergruppe durch den Vordereingang verschwindet, fällt die schwere Sicherheitstür hinter euch ins Schloss.</p>
+   <p>Auf dem Bedienfeld leuchtet eine rote Meldung: <em>»Notfallverriegelung aktiviert. Zugang gesperrt. Code-Eingabe erforderlich.«</em></p>
+   <p>Die Codes sind die fehlenden Maße auf den <strong>beschädigten Infotafeln</strong> der Ausstellung. Feuchtigkeit hat Teile der Texte unleserlich gemacht. Wer die Lücken mit dem <strong>Satz des Pythagoras</strong> füllt, öffnet die nächste Tür. Raum für Raum — bis zum Ausgang.</p>
+  </div>
+  <p class="d-head">Wählt euren Schwierigkeitsgrad</p>
+  <div class="d-row">
+   <div class="dc" id="d0" onclick="pickD(0)">
+    <span class="dc-icon">🔑</span>
+    <div class="dc-name">Einsteiger</div>
+    <div class="dc-rooms">3 Räume</div>
+   </div>
+   <div class="dc" id="d1" onclick="pickD(1)">
+    <span class="dc-icon">🔐</span>
+    <div class="dc-name">Fortgeschritten</div>
+    <div class="dc-rooms">4 Räume</div>
+   </div>
+   <div class="dc" id="d2" onclick="pickD(2)">
+    <span class="dc-icon">🗝️</span>
+    <div class="dc-name">Experte</div>
+    <div class="dc-rooms">5 Räume</div>
+   </div>
+  </div>
+  <button class="btn-p" id="bst" onclick="startG()" disabled>Museum betreten →</button>
+ </div>
+</div>
+
+<!-- ═══════════════════ GAME ═══════════════════ -->
+<div id="sg" class="scr">
+ <div id="tb">
+  <div class="tb-l">
+   <div class="tb-dot"></div>
+   <div class="tb-tit">🏛 Weltmuseum der Pyramiden &nbsp;·&nbsp; Notfall-Modus</div>
+  </div>
+  <div class="rdots" id="rdd"></div>
+ </div>
+ <div id="gb">
+  <div id="lc">
+   <div id="ls"></div>
+  </div>
+  <div id="rc"><div id="rs"></div></div>
+ </div>
+</div>
+
+<!-- ═══════════════════ END ═══════════════════ -->
+<div id="se" class="scr">
+ <div class="ew">
+  <span class="e-ico" id="eico">🏆</span>
+  <div class="e-badge" id="ebdg"></div>
+  <h2 class="e-title" id="etit">Geschafft!</h2>
+  <div class="e-story" id="esto"></div>
+  <div class="stats">
+   <div class="st"><div class="st-n" id="srooms">-</div><div class="st-l">Räume</div></div>
+   <div class="st"><div class="st-n" id="stime">-</div><div class="st-l">Zeit</div></div>
+   <div class="st"><div class="st-n" id="stries">-</div><div class="st-l">Versuche</div></div>
+  </div>
+  <button class="btn-p" onclick="restart()">↩ &nbsp;Nochmal spielen</button>
+ </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ROOM DEFINITIONS
+   highlight: 'apothema' | 'height' | 'slant' | 'both'
+   steps[].type: 'hyp' | 'leg'  (for labelling only)
+═══════════════════════════════════════════════════════════ */
+const RD = {
+
+  /* ── RAUM 1: Cheops — HYPOTENUSE ── */
+  r1:{
+    title:'Saal I — Cheops &amp; die Große Pyramide',
+    atm1:'Das rote Notlicht taucht die Eingangshalle in ein gespenstisches Scharlachrot. Vor euch erhebt sich ein maßstabgetreues Modell der Großen Pyramide. Der Alarm kreischt. Die schwere Tür dahinter blinkt orange: <em>»Code ausstehend«</em>.',
+    atm2:'Am Boden klebt Absperrband. Auf einem Pult liegt ein aufgeschlagenes Schulheft — jemand war heute noch hier. Das Schloss wartet auf eine Zahl.',
+    pl:{
+      title:'Die Große Pyramide von Gizeh',
+      loc:'Gizeh, Ägypten &nbsp;·&nbsp; ca. 2560 v. Chr.',
+      dims:{a:230,b:230,h:146}, hl:'apothema',
+      ps:[
+        'Die Große Pyramide ist das einzige noch erhaltene der <strong>Sieben Weltwunder der Antike</strong>. Knapp 4 000 Jahre lang war sie das höchste Bauwerk der Welt. Rund <strong>2,3 Millionen Steinblöcke</strong> wurden verbaut — jeder durchschnittlich 2,5 Tonnen schwer.',
+        'Die quadratische Grundfläche hat eine Seitenlänge von <span class="kn">230 m</span>. Die Pyramide erreicht eine Höhe von <span class="kn">146 m</span>.',
+        'Die <em>Apothema</em> — die senkrechte Höhe einer Dreiecksfläche, gemessen vom Mittelpunkt der Grundkante bis zur Spitze — ist durch Feuchtigkeit <span class="ms">unleserlich</span>. Ohne diesen Wert gibt das Schloss nicht nach.',
+      ]
+    },
+    puz:{
+      door:'Tür 1 — Raum der Antike',
+      intro:'Das Kontrollpanel zeigt: <em>»Apothema der Großen Pyramide in Metern eingeben.«</em>',
+      steps:[{
+        q:'',
+        type:'hyp',
+        desc:'',
+        form:'ap = √(h² + (a/2)²) = √(146² + 115²)',
+        ans:185.9, tol:1.5, unit:'m',
+        hint1:'Die <strong>Apothema</strong> ist die <strong>Hypotenuse</strong> eines rechtwinkligen Dreiecks. Seine Katheten sind die Höhe <strong>146 m</strong> und die halbe Grundseite <strong>115 m</strong>.',
+        hint:'146² = 21 316 &nbsp;|&nbsp; 115² = 13 225 &nbsp;|&nbsp; Summe = …'
+      }]
+    }
+  },
+
+  /* ── RAUM 2: Chichén Itzá — KATHETE ── */
+  r2:{
+    title:'Saal II — Maya &amp; der Tempel von Chichén Itzá',
+    atm1:'Der zweite Raum. Großformatige Fotografien des mexikanischen Dschungels leuchten von den Wänden. Im Zentrum steht ein Modell von <strong>El Castillo</strong>, dem Tempel des Kukulcán. Der Alarm ist noch aktiv.',
+    atm2:'Auf dem Boden liegen verstreute Ausstellungsbroschüren. Auf einem Schild: <em>»Westflügel — Schäden durch Leckage, Tafeln teils unleserlich«</em>. Natürlich der Westflügel.',
+    pl:{
+      title:'El Castillo — Tempel des Kukulcán',
+      loc:'Chichén Itzá, Mexiko &nbsp;·&nbsp; ca. 800–1200 n. Chr.',
+      dims:{a:55.3,b:55.3,h:30}, hl:'height',
+      ps:[
+        '<strong>El Castillo</strong> ist die bekannteste Maya-Pyramide. Ihre <strong>365 Stufen</strong> stehen für die Tage des Jahres. Zur Frühlings-Tagundnachtgleiche wirft die Nordtreppe einen Schatten, der eine herabgleitende Schlange imitiert — ein meisterhaftes Zusammenspiel von Architektur und Astronomie.',
+        'Die quadratische Grundfläche hat eine Seitenlänge von <span class="kn">55,3 m</span>. Die <em>Apothema</em> — die Höhe einer Seitenfläche — beträgt <span class="kn">40,8 m</span>.',
+        'Die tatsächliche <em>Höhe h</em> der Pyramide ist auf dieser Tafel <span class="ms">unleserlich</span>. Das Türschloss benötigt genau diesen Wert.',
+      ]
+    },
+    puz:{
+      door:'Tür 2 — Korridor der Kulturen',
+      intro:'<em>»Tür 2 gesperrt. Höhe von El Castillo in Metern erforderlich.«</em>',
+      steps:[{
+        q:'',
+        type:'leg',
+        desc:'',
+        form:'h = √(ap² − (a/2)²) = √(40,8² − 27,65²)',
+        ans:30.0, tol:1.2, unit:'m',
+        hint1:'Die <strong>Apothema (40,8 m)</strong> ist die <strong>Hypotenuse</strong>. Die halbe Grundseite <strong>27,65 m</strong> ist eine Kathete. Berechne die fehlende Kathete — die <strong>Höhe</strong>.',
+        hint:'40,8² = 1 664,64 &nbsp;|&nbsp; 27,65² ≈ 764,52 &nbsp;|&nbsp; Differenz = …'
+      }]
+    }
+  },
+
+  /* ── RAUM 3: Khafre — DIAGONALE + SCHRÄGKANTE ── */
+  r3:{
+    title:'Saal III — Khafre &amp; der Zweischritt',
+    atm1:'Dritter Raum. Eine lebensgroße Statue des Pharaos Khafre empfängt euch mit steinerner Miene. Sein Grabmal — die Khafre-Pyramide — thront als Modell hinter ihr. Über der Tür ein Countdown.',
+    atm2:'Ein Schild warnt: <em>»Sicherheitsstufe 2 — erhöhte Anforderungen aktiv«</em>. Dieser Raum hat ein zweiteiliges Schloss. Zwei Berechnungen, zwei Codes.',
+    pl:{
+      title:'Pyramide des Khafre',
+      loc:'Gizeh, Ägypten &nbsp;·&nbsp; ca. 2530 v. Chr.',
+      dims:{a:214,b:214,h:136}, hl:'diag_slant',
+      ps:[
+        'Die <strong>Khafre-Pyramide</strong> wirkt höher als die Cheops-Pyramide, weil sie auf einer natürlichen Felserhöhung steht. Ihr Gipfel trägt noch den originalen weißen Kalksteinbelag — das einzige erhaltene Beispiel dieser einstmals verbreiteten Verkleidung.',
+        'Die quadratische Grundfläche hat eine Seitenlänge von <span class="kn">214 m</span>. Die Höhe beträgt <span class="kn">136 m</span>.',
+        'Zwei Angaben fehlen auf dieser Tafel: die <em>Diagonale der Grundfläche</em> und die <em>Schrägkante</em> (von einer Ecke der Grundfläche bis zur Spitze der Pyramide). Beide werden für das zweiteilige Schloss benötigt.',
+      ]
+    },
+    puz:{
+      door:'Tür 3 — Ausgang Nord',
+      intro:'',
+      steps:[
+        {
+          q:'',
+          type:'hyp',
+          desc:'',
+          stepIntro:'<em>»Codestufe 1: Diagonale der Grundfläche in Metern.«</em>',
+          form:'d = √(a² + a²) = √(214² + 214²)',
+          ans:302.6, tol:2.0, unit:'m',
+          hint1:'Die Grundfläche ist ein Quadrat. Die <strong>Diagonale d</strong> ist die Hypotenuse — die beiden Grundseiten (<strong>214 m</strong> und <strong>214 m</strong>) sind die Katheten.',
+          hint:'214² = 45 796 &nbsp;|&nbsp; 214² = 45 796 &nbsp;|&nbsp; Summe = …'
+        },
+        {
+          q:'',
+          type:'hyp',
+          desc:'',
+          stepIntro:'<em>»Codestufe 2: Schrägkante in Metern.«</em>',
+          form:'s = √(h² + (d/2)²) = √(136² + 151,3²)',
+          ans:203.5, tol:2.0, unit:'m',
+          hint1:'Die <strong>Schrägkante s</strong> ist die Hypotenuse. Die Katheten sind die Höhe <strong>136 m</strong> und die halbe Diagonale <strong>d/2 = 151,3 m</strong> (aus Schritt 1).',
+          hint:'136² = 18 496 &nbsp;|&nbsp; 151,3² ≈ 22 892 &nbsp;|&nbsp; Summe = …'
+        }
+      ]
+    }
+  },
+
+  /* ── RAUM 4: Rote Pyramide — KATHETE mit Schrägkante ── */
+  r4:{
+    title:'Saal IV — Die Rote Pyramide von Dahschur',
+    atm1:'Ein kühler Seitenflügel. Die Rote Pyramide — die erste wirklich glatte Pyramide Ägyptens — dominiert den Raum als riesiges Wandfoto. Das Licht flackert kurz. Ein Generator springt an.',
+    atm2:'Auf einem Glastisch liegt ein Notizblock: <em>»Achtung: Bei Schrägkante gegeben, erst d/2 berechnen!«</em> Jemand war also schon hier vor euch.',
+    pl:{
+      title:'Die Rote Pyramide von Dahschur',
+      loc:'Dahschur, Ägypten &nbsp;·&nbsp; ca. 2590 v. Chr. &nbsp;·&nbsp; Pharao Snofru',
+      dims:{a:220,b:220,h:100}, hl:'height',
+      ps:[
+        'Die <strong>Rote Pyramide</strong> gilt als erste wirklich geglückte echte Pyramide Ägyptens — kein Knick, keine Stufen, nur glatte Flächen. Ihren Namen erhielt sie durch den rötlichen Kalkstein, der im Abendlicht golden glüht.',
+        'Die quadratische Grundfläche hat eine Seitenlänge von <span class="kn">220 m</span>. Die <em>Schrägkante</em> — gemessen von einer Ecke der Basis bis zur Spitze — beträgt <span class="kn">185,1 m</span>.',
+        'Die <em>Höhe h</em> ist auf dieser Tafel <span class="ms">unleserlich</span>. Das Schloss wartet. Achtung: Hier ist die Schrägkante, nicht die Apothema gegeben!',
+      ]
+    },
+    puz:{
+      door:'Tür 4 — Westflügel',
+      intro:'',
+      steps:[{
+        q:'',
+        type:'leg',
+        desc:'',
+        stepIntro:'<em>»Höhe der Roten Pyramide in Metern erforderlich.«</em>',
+        form:'h = √(s² − (a·√2 / 2)²) = √(185,1² − 155,6²)',
+        ans:100.3, tol:2.5, unit:'m',
+        hint1:'Die <strong>Schrägkante (185,1 m)</strong> ist die <strong>Hypotenuse</strong>. Die halbe Raumdiagonale <strong>155,6 m</strong> ist eine Kathete. Berechne die andere Kathete — die <strong>Höhe</strong>.',
+        hint:'185,1² ≈ 34 262 &nbsp;|&nbsp; 155,6² ≈ 24 211 &nbsp;|&nbsp; Differenz = …'
+      }]
+    }
+  },
+
+  /* ── RAUM 5: Teotihuacán — HYPOTENUSE + HYPOTENUSE ── */
+  r5:{
+    title:'Saal V — Sonnenpyramide von Teotihuacán',
+    atm1:'Der letzte Raum. Der Notausgang ist in Sicht — doch er leuchtet noch rot. Im Raum: ein gewaltiges Foto der Sonnenpyramide im Abendlicht. Das Backup-System ist aktiviert.',
+    atm2:'Auf dem Display über der Tür: <em>»Backup-Code erforderlich — zwei Werte — keine Fehler.«</em> Ihr seid fast draußen. Konzentration.',
+    pl:{
+      title:'Sonnenpyramide von Teotihuacán',
+      loc:'Teotihuacán, Mexiko &nbsp;·&nbsp; ca. 100–250 n. Chr.',
+      dims:{a:222,b:222,h:65}, hl:'both',
+      ps:[
+        'Die <strong>Sonnenpyramide</strong> ist die drittgrößte Pyramide der Welt. Wer sie erbaute, ist bis heute unbekannt — die Azteken, die sie Jahrhunderte später entdeckten, gaben ihr ihren Namen. Das umliegende Stadtgebiet war zu Hochzeiten größer als das damalige Rom.',
+        'Die quadratische Grundfläche hat eine Seitenlänge von <span class="kn">222 m</span>. Die Höhe beträgt <span class="kn">65 m</span>.',
+        'Zwei Maße fehlen: die <em>Apothema</em> und die <em>Schrägkante</em>. Das Backup-System verlangt beide — nacheinander.',
+      ]
+    },
+    puz:{
+      door:'Notausgang — Freiheit!',
+      intro:'',
+      steps:[
+        {
+          q:'',
+          type:'hyp',
+          desc:'',
+          stepIntro:'<em>»Codestufe 1: Apothema in Metern.«</em>',
+          form:'ap = √(h² + (a/2)²) = √(65² + 111²)',
+          ans:128.6, tol:1.5, unit:'m',
+          hint1:'Die Höhe <strong>65 m</strong> und die halbe Grundseite <strong>111 m</strong> sind die Katheten. Berechne die <strong>Apothema</strong> als <strong>Hypotenuse</strong>.',
+          hint:'65² = 4 225 &nbsp;|&nbsp; 111² = 12 321 &nbsp;|&nbsp; Summe = …'
+        },
+        {
+          q:'',
+          type:'hyp',
+          desc:'',
+          stepIntro:'<em>»Codestufe 2: Schrägkante in Metern.«</em>',
+          form:'s = √(h² + (a·√2 / 2)²) = √(65² + 157²)',
+          ans:169.9, tol:2.0, unit:'m',
+          hint1:'Die Höhe <strong>65 m</strong> und die halbe Raumdiagonale <strong>157,0 m</strong> sind die Katheten. Berechne die <strong>Schrägkante</strong> als <strong>Hypotenuse</strong>.',
+          hint:'65² = 4 225 &nbsp;|&nbsp; 157² = 24 649 &nbsp;|&nbsp; Summe = …'
+        }
+      ]
+    }
+  }
+};
+
+const DIFF_ROOMS = { 0:['r1','r2','r3'], 1:['r1','r2','r3','r4'], 2:['r1','r2','r3','r4','r5'] };
+const DIFF_NAMES = ['Einsteiger','Fortgeschritten','Experte'];
+
+const ENDINGS = {
+  0:`<p>Mit einem tiefen <strong>Klonk</strong> schwingt die Tür auf. Kühle Nachtluft. Ihr habt alle drei Räume durchquert!</p>
+     <p>Auf der Freitreppe steht Frau Schreiber, die Nachtwächterin, mit einer Taschenlampe und einem verlegenen Lächeln. <em>»Oh — das Alarm-Update von heute Nachmittag. Ich hatte vergessen, den Testmodus zu deaktivieren. Entschuldigung.«</em></p>
+     <p>Auf dem Heimweg wisst ihr: Der <strong>Satz des Pythagoras</strong> ist keine abstrakte Schulformel — er steckt in jedem Stein dieser jahrtausendealten Bauwerke. Und heute hat er euch buchstäblich in die Freiheit entlassen.</p>`,
+  1:`<p>Vier Räume. Vier Codes. Alle geknackt.</p>
+     <p>Der Ausgang öffnet sich mit einem langen Seufzen der Hydraulik. Im Treppenhaus begegnet ihr Museumsdirektor Dr. Hartmann, der gerade von einem Gala-Empfang zurückkehrt. Er mustert euch, dann das Kontrollfeld, dann wieder euch. <em>»Unser Sicherheitssystem basiert auf den exakten Pyramidenmaßen unserer Exponate. Wer die Mathematik kennt, findet immer einen Weg.«</em></p>
+     <p>Pause. Dann: <em>»Ihr habt heute Nacht mehr gelernt als in manchem Schuljahr.«</em></p>`,
+  2:`<p>Fünf Räume. Fünf Codes. Zwei Zweischritt-Berechnungen. Alles korrekt.</p>
+     <p>Der Notausgang öffnet sich mit einem dreifachen Piepton. Draußen wartet zufällig eine Lokalreporterin, die den Alarm gehört hatte. <em>»Wie sind Sie da rausgekommen?«</em> fragt sie.</p>
+     <p>Einer aus eurer Gruppe dreht sich ruhig um und sagt: <em>»a² + b² = c².«</em></p>
+     <p>Am nächsten Morgen erscheint in der Zeitung: <strong>»Schüler*innen lösen Museumsalarm mit dem Satz des Pythagoras.«</strong> Das Foto zeigt euch — mit goldenen Museumsstiften als Souvenir.</p>`
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let G = { diff:null, rks:[], ri:0, sd:[], tr:[], tt:0, t0:0, anims:{} };
+
+/* ═══════════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════════ */
+function show(id){ document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on')); document.getElementById(id).classList.add('on'); }
+function pickD(d){
+  G.diff=d;
+  [0,1,2].forEach(i=>document.getElementById('d'+i).classList.toggle('sel',i===d));
+  document.getElementById('bst').disabled=false;
+}
+
+/* ═══════════════════════════════════════════════
+   START
+═══════════════════════════════════════════════ */
+function startG(){
+  if(G.diff===null)return;
+  G.rks=DIFF_ROOMS[G.diff]; G.ri=0; G.tt=0; G.t0=Date.now(); G.anims={};
+  buildDots(); show('sg'); renderRoom(0);
+}
+
+function buildDots(){
+  const c=document.getElementById('rdd'); c.innerHTML='';
+  G.rks.forEach((_,i)=>{ const d=document.createElement('div'); d.id='rd'+i; d.className='rd'+(i===0?' cur':''); c.appendChild(d); });
+}
+function syncDots(){
+  G.rks.forEach((_,i)=>{ const d=document.getElementById('rd'+i); if(d) d.className='rd'+(i<G.ri?' done':i===G.ri?' cur':''); });
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER ROOM
+═══════════════════════════════════════════════ */
+function renderRoom(idx){
+  // cancel old anims
+  Object.values(G.anims).forEach(s=>{ if(s.raf) cancelAnimationFrame(s.raf); });
+  G.anims={};
+  G.ri=idx;
+  const R=RD[G.rks[idx]];
+  G.sd=R.puz.steps.map(()=>false);
+  G.tr=R.puz.steps.map(()=>0);
+  syncDots();
+
+  /* ── LEFT ── */
+  document.getElementById('ls').innerHTML=`
+   <div class="narr">
+    <div class="n-tag">📍 Raum ${idx+1} von ${G.rks.length} — ${R.title}</div>
+    <p>${R.atm1}</p>
+    <p style="color:var(--text2);font-size:.84rem;font-style:italic;margin-top:.38rem">${R.atm2}</p>
+   </div>
+   <div class="plac">
+    <div class="pl-head">
+     <div class="pl-num">${idx+1}</div>
+     <div class="pl-title">${R.pl.title}</div>
+     <div class="pl-loc">${R.pl.loc}</div>
+    </div>
+    <div class="pl-body">
+     <div class="pw">
+      <canvas id="pc${idx}" width="270" height="230"></canvas>
+      <button class="btn-spin" id="sp${idx}" onclick="toggleSpin('pc${idx}','sp${idx}')">⏸ Stop</button>
+     </div>
+     <div class="pl-txt">${R.pl.ps.map(p=>`<p>${p}</p>`).join('')}</div>
+    </div>
+   </div>`;
+
+  /* ── RIGHT ── */
+  const P=R.puz;
+  let ph=`<div class="sc">
+   <div class="sc-head"><span class="sc-icon">🔒</span><span class="sc-title">${P.door}</span></div>
+   <div class="sc-intro">${P.intro}</div>`;
+
+  P.steps.forEach((s,si)=>{
+    const locked=si>0&&!G.sd[si-1];
+    ph+=`
+   ${s.stepIntro ? `<div class="sc-intro" style="border-top:1px solid rgba(196,160,72,.1)">${s.stepIntro}</div>` : ''}
+   <div class="sc-body" id="sb${si}" style="${locked?'opacity:.25;pointer-events:none':''}">
+    ${s.q ? `<div class="sq-lbl">${s.q}</div>` : ''}
+    ${s.desc ? `<div class="sq-desc">${s.desc}</div>` : ''}
+    <div class="ir">
+     <input type="number" step="0.1" class="ni" id="ni${si}" placeholder="?">
+     <span class="ni-unit">${s.unit}</span>
+     <button class="btn-ck" id="bc${si}" onclick="chk(${si})">Prüfen</button>
+    </div>
+    <div class="sf" id="sf${si}"></div>
+    <div class="tr-row">${[0,1,2].map(t=>`<div class="tp" id="tp${si}_${t}"></div>`).join('')}</div>
+    ${s.hint1 ? `<div class="sh" id="sh1_${si}">${s.hint1}</div>` : ''}
+    <div class="sh" id="sh${si}">${s.hint}</div>
+   </div>`;
+  });
+
+  ph+=`</div><div class="ub" id="ub">
+   <span class="u-icon">🔓</span>
+   <div class="u-txt" id="utxt"></div>
+   <button class="btn-nx" onclick="nxt()">${idx+1<G.rks.length?'Nächsten Raum →':'🚪 Raus hier!'}</button>
+  </div>`;
+
+  document.getElementById('rs').innerHTML=ph;
+  document.getElementById('ls').scrollTop=0;
+  document.getElementById('rs').scrollTop=0;
+
+  requestAnimationFrame(()=>initAnim(`pc${idx}`,R.pl.dims,R.pl.hl));
+}
+
+/* ═══════════════════════════════════════════════
+   CHECK
+═══════════════════════════════════════════════ */
+function chk(si){
+  const R=RD[G.rks[G.ri]], s=R.puz.steps[si];
+  const inp=document.getElementById('ni'+si), fb=document.getElementById('sf'+si), ht=document.getElementById('sh'+si);
+  const v=parseFloat(inp.value.replace(',','.'));
+  G.tr[si]++; G.tt++;
+  for(let t=0;t<3;t++){ const p=document.getElementById(`tp${si}_${t}`); if(p) p.className='tp'+(t<G.tr[si]?' u':''); }
+  if(isNaN(v)){ fb.textContent='❓ Bitte eine Zahl eingeben.'; fb.className='sf fail'; return; }
+  if(Math.abs(v-s.ans)<=s.tol){
+    inp.classList.add('ok'); inp.disabled=true;
+    document.getElementById('bc'+si).disabled=true;
+    fb.innerHTML=`✅ Richtig! Ergebnis ≈ ${v} ${s.unit}`; fb.className='sf ok';
+    G.sd[si]=true;
+    const nb=document.getElementById('sb'+(si+1));
+    if(nb) setTimeout(()=>{ nb.style.opacity='1'; nb.style.pointerEvents='auto'; document.getElementById('ni'+(si+1))?.focus(); },300);
+    if(G.sd.every(d=>d)){
+      const last=G.ri+1>=G.rks.length;
+      document.getElementById('utxt').innerHTML=last
+        ?'<strong>Alle Codes korrekt!</strong> Der Notausgang öffnet sich…'
+        :`<strong>Code akzeptiert!</strong> Tür ${G.ri+1} öffnet sich. Weiter in Raum ${G.ri+2}.`;
+      setTimeout(()=>document.getElementById('ub').classList.add('on'),420);
+    }
+  } else {
+    inp.classList.add('fail');
+    fb.textContent='✗ Nicht ganz — überprüfe deine Rechnung!'; fb.className='sf fail';
+    setTimeout(()=>inp.classList.remove('fail'),700);
+    if(G.tr[si]>=1){ const h1=document.getElementById('sh1_'+si); if(h1) h1.style.display='block'; }
+    if(G.tr[si]>=2) ht.style.display='block';
+  }
+}
+
+function nxt(){
+  const nx=G.ri+1;
+  if(nx>=G.rks.length){ endG(); return; }
+  renderRoom(nx);
+}
+
+function endG(){
+  const sec=Math.round((Date.now()-G.t0)/1000), m=Math.floor(sec/60), s=sec%60;
+  document.getElementById('eico').textContent=G.diff===2?'🏆':G.diff===1?'🥈':'🥉';
+  document.getElementById('ebdg').textContent=DIFF_NAMES[G.diff];
+  document.getElementById('etit').textContent=G.diff===2?'Meisterhaft!':'Geschafft!';
+  document.getElementById('esto').innerHTML=ENDINGS[G.diff];
+  document.getElementById('srooms').textContent=G.rks.length;
+  document.getElementById('stime').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  document.getElementById('stries').textContent=G.tt;
+  show('se');
+}
+
+function restart(){
+  G={diff:null,rks:[],ri:0,sd:[],tr:[],tt:0,t0:0,anims:{}};
+  [0,1,2].forEach(i=>document.getElementById('d'+i).classList.remove('sel'));
+  document.getElementById('bst').disabled=true;
+  show('si');
+}
+
+/* ═══════════════════════════════════════════════
+   3-D PYRAMID RENDERER
+═══════════════════════════════════════════════ */
+function toggleSpin(cid, btnId){
+  const st=G.anims[cid]; if(!st) return;
+  st.spinning = !st.spinning;
+  const btn=document.getElementById(btnId);
+  if(btn) btn.textContent = st.spinning ? '⏸ Stop' : '▶ Drehen';
+}
+
+function initAnim(cid, dims, hl){
+  const cv=document.getElementById(cid); if(!cv)return;
+  const st={ay:.55,ax:-.3,spinning:true,raf:null};
+  G.anims[cid]=st;
+
+  function loop(){ if(st.spinning)st.ay+=.0045; drawPyr(cv,dims,hl,st.ax,st.ay); st.raf=requestAnimationFrame(loop); G.anims[cid]=st; }
+  loop();
+}
+
+function drawPyr(cv, dims, hl, ax, ay){
+  const ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const {a,b,h}=dims, sc=62/Math.max(a,b,h);
+  const sw=a*sc, sd=b*sc, sh=h*sc;
+
+  // 5 raw vertices (base 0-3, apex 4)
+  const raw=[[-sw/2,-sh/2,sd/2],[sw/2,-sh/2,sd/2],[sw/2,-sh/2,-sd/2],[-sw/2,-sh/2,-sd/2],[0,sh/2,0]];
+  const rY=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
+  const rX=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];
+  const verts=raw.map(v=>rX(rY(v,ay),ax));
+  // shift center up by 20px to leave legend space at bottom
+  const CY = H/2 - 20;
+  const CZ=185, pr=v=>{const f=CZ/(v[2]+CZ);return[W/2+v[0]*f*2.18,CY-v[1]*f*2.18];};
+  const pts=verts.map(pr);
+
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const nrm=v=>{const l=Math.sqrt(v[0]**2+v[1]**2+v[2]**2);return l<.0001?[0,0,1]:[v[0]/l,v[1]/l,v[2]/l];};
+  const LT=nrm([1.2,2,2]); const CAM=[0,0,1];
+
+  const faces=[
+    {vi:[0,1,2,3],base:true},
+    {vi:[3,2,4]},{vi:[2,1,4]},{vi:[1,0,4]},{vi:[0,3,4]}
+  ];
+  faces.forEach(f=>{
+    const v0=verts[f.vi[0]],v1=verts[f.vi[1]],v2=verts[f.vi[f.vi.length-1]];
+    f.n=nrm(cross(sub(v1,v0),sub(v2,v0))); f.vis=dot(f.n,CAM)>0; f.sh=Math.max(.1,dot(f.n,LT));
+  });
+  [...faces].sort((a,b)=>{
+    if(a.base)return 1;if(b.base)return -1;
+    return(a.vi.reduce((s,i)=>s+verts[i][2],0)/a.vi.length)-(b.vi.reduce((s,i)=>s+verts[i][2],0)/b.vi.length);
+  }).forEach(f=>{
+    if(!f.vis&&!f.base)return;
+    ctx.beginPath(); f.vi.forEach((vi,i)=>{const p=pts[vi];i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);});
+    ctx.closePath();
+    if(f.base) ctx.fillStyle='#181108';
+    else{ const s=f.sh; ctx.fillStyle=`rgb(${Math.round(88+s*82)},${Math.round(68+s*62)},${Math.round(18+s*22)})`; }
+    ctx.fill(); ctx.strokeStyle='#2a1c06'; ctx.lineWidth=.85; ctx.stroke();
+  });
+
+  /* projected extra points */
+  const p3=v=>{const r=rX(rY(v,ay),ax);const f=CZ/(r[2]+CZ);return[W/2+r[0]*f*2.18,CY-r[1]*f*2.18];};
+  const pA=pts[4], p0=pts[0], p1=pts[1], p2=pts[2], p3_=pts[3];
+  const pMF=p3([(raw[0][0]+raw[1][0])/2,raw[0][1],(raw[0][2]+raw[1][2])/2]); // front-edge midpoint
+  const pCT=p3([0,raw[0][1],0]); // base centre
+
+  /* draw helpers */
+  const ln=(pa,pb,c,w,glow)=>{ ctx.save();if(glow){ctx.shadowColor=c;ctx.shadowBlur=9;}ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();ctx.restore(); };
+  const ft=(pa,pb,pc,c,al)=>{ ctx.save();ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.lineTo(pc[0],pc[1]);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.stroke();ctx.restore(); };
+  const lb=(x,y,t,c)=>{ ctx.save();ctx.font='bold 9px Playfair Display,serif';ctx.fillStyle=c;ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.textAlign='center';ctx.fillText(t,x,y);ctx.restore(); };
+  const ra=(vc,va,vb,sz)=>{ const ua=[va[0]-vc[0],va[1]-vc[1]],ub=[vb[0]-vc[0],vb[1]-vc[1]]; const la=Math.sqrt(ua[0]**2+ua[1]**2),lb=Math.sqrt(ub[0]**2+ub[1]**2); if(la<1||lb<1)return; const na=[ua[0]/la*sz,ua[1]/la*sz],nb=[ub[0]/lb*sz,ub[1]/lb*sz]; ctx.beginPath();ctx.moveTo(vc[0]+na[0],vc[1]+na[1]);ctx.lineTo(vc[0]+na[0]+nb[0],vc[1]+na[1]+nb[1]);ctx.lineTo(vc[0]+nb[0],vc[1]+nb[1]);ctx.strokeStyle='rgba(255,235,100,.82)';ctx.lineWidth=1.25;ctx.stroke(); };
+
+  /* ── APOTHEMA: triangle apex – front-midpoint – centre ── */
+  if(hl==='apothema'){
+    ft(pA,pMF,pCT,'#c8a030',.22);
+    ln(pA,pCT,'#c8a030',2.2,true);
+    ln(pCT,pMF,'#60bfff',2,true);
+    ln(pA,pMF,'#ff6050',3,true);
+    ra(pCT,pA,pMF,7);
+  }
+  /* ── HEIGHT: same triangle, h is sought ── */
+  if(hl==='height'){
+    ft(pA,pMF,pCT,'#60bfff',.18);
+    ln(pA,pCT,'#ff6050',3,true);
+    ln(pCT,pMF,'#60bfff',2,true);
+    ln(pA,pMF,'#c8a030',2.2,true);
+    ra(pCT,pA,pMF,7);
+  }
+  /* ── SLANT: triangle apex – base-corner – centre ── */
+  if(hl==='slant'){
+    ft(pA,p0,pCT,'#c8a030',.2);
+    ln(pA,pCT,'#c8a030',2.2,true);
+    ln(pCT,p0,'#60bfff',2,true);
+    ln(pA,p0,'#ff6050',3,true);
+    ra(pCT,pA,p0,7);
+  }
+  /* ── BOTH: apothema + slant ── */
+  if(hl==='both'){
+    ft(pA,pMF,pCT,'#c8a030',.16); ft(pA,p0,pCT,'#ff6050',.12);
+    ln(pA,pCT,'#c8a030',2,true); ln(pCT,pMF,'#60bfff',1.8,false); ln(pA,pMF,'#e8c040',2.5,true);
+    ln(pCT,p0,'#90d0ff',1.8,false); ln(pA,p0,'#ff6050',2.8,true);
+  }
+  /* ── DIAG_SLANT: base diagonal (step1) + slant edge (step2) ── */
+  if(hl==='diag_slant'){
+    // The base square with diagonal p0–p2 (opposite corners)
+    // p0=front-left, p1=front-right, p2=back-right, p3=back-left
+    // Diagonal of base: p0 to p2
+    const pDiagA=p0, pDiagB=p2;
+
+    // Step 1 triangle: base corner p0, adjacent corner p1, opposite corner p2
+    // Show the square base half-triangle: p0–p1–p2 (two sides + diagonal)
+    ctx.save(); ctx.globalAlpha=.18;
+    ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.closePath();
+    ctx.fillStyle='#60bfff'; ctx.fill();
+    ctx.globalAlpha=1; ctx.strokeStyle='#60bfff'; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.restore();
+
+    // Step 2 triangle: apex – base corner p0 – base centre
+    ft(pA,p0,pCT,'#c8a030',.18);
+
+    // Draw lines — red diagonal last so it sits fully on top
+    // Blue: the two base sides (known)
+    ln(p0,p1,'#60bfff',2.2,true);
+    ln(p1,p2,'#60bfff',2.2,true);
+    // Gold: height (known)
+    ln(pA,pCT,'#c8a030',2.2,true);
+    // Orange: slant edge (step 2 – sought)
+    ln(pA,p0,'#ff9030',3,true);
+    // Red: full diagonal p0→p2 drawn last on top
+    ln(p0,p2,'#ff6050',3,true);
+
+    // Right angle at base centre for step-2 triangle
+    ra(pCT,pA,p0,7);
+  }
+
+  /* mini legend */
+  const LG={
+    apothema:[['#ff8070','Apothema (gesucht)'],['#c8a030','Höhe'],['#60bfff','halbe Grundseite']],
+    height:  [['#ff8070','Höhe (gesucht)'],['#c8a030','Apothema'],['#60bfff','halbe Grundseite']],
+    slant:   [['#ff8070','Schrägkante (gesucht)'],['#c8a030','Höhe'],['#60bfff','halbe Raumdiagonale']],
+    both:    [['#e8c840','Apothema'],['#ff8070','Schrägkante'],['#60bfff','Höhe']],
+    diag_slant:[['#ff6050','Diagonale der Grundfläche'],['#ff9030','Schrägkante'],['#60bfff','Grundseite'],['#c8a030','Höhe']],
+  };
+  (LG[hl]||[]).forEach((item,i)=>{
+    const lx=6, ly=H-56+(i*14);
+    ctx.beginPath();ctx.arc(lx+4,ly-4,4,0,Math.PI*2);ctx.fillStyle=item[0];ctx.fill();
+    ctx.font='8px Lora,serif';ctx.fillStyle='rgba(196,182,136,.75)';ctx.textAlign='left';ctx.fillText(item[1],lx+11,ly);
+  });
+}
+</script>
+</body>
+</html>
